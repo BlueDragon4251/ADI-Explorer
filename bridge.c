@@ -24,6 +24,7 @@ static int info(const char *path, struct fuse_stat *st) {
     st->st_birthtim.tv_sec=stamp;
     return 0;
 }
+static int openfile(const char *p, struct fuse_file_info *fi) { return (fi->flags & 3) ? -EACCES : 0; }
 static int readfile(const char *path, char *buf, size_t n, fuse_off_t pos, struct fuse_file_info *fi) {
     return fetch(path,buf,n,pos);
 }
@@ -47,7 +48,7 @@ __declspec(dllexport) int serve(char *drive, stat_cb a, read_cb b, list_cb c, in
     struct fuse_args args=FUSE_ARGS_INIT(3,argv);
     struct fuse_operations ops={0};
     lookup=a; fetch=b; enumerate=c; capacity=bytes;
-    ops.getattr=info; ops.read=readfile; ops.readdir=ls; ops.statfs=space;
+    ops.open=openfile; ops.getattr=info; ops.read=readfile; ops.readdir=ls; ops.statfs=space;
     struct fuse_chan *ch=fuse_mount(drive,&args);
     if(!ch) return -1;
     struct fuse *f=fuse_new(ch,&args,&ops,sizeof(ops),NULL);
