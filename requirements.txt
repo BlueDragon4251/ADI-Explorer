@@ -1,4 +1,3 @@
-adi2raw @ git+https://github.com/tdestro/adi2raw.git@15ad6b3541edcf807f796aeaabde1865f341d97a
 dissect.ntfs>=3.10,<4
 lz4>=4,<5
 pyinstaller>=6.11,<7
