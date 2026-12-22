@@ -2,18 +2,22 @@
 
 Experimenteller, schreibgeschützter Dateibrowser für einzelne, unverschlüsselte AOMEI-NTFS-Vollbackups. Kein AOMEI-Produkt. Nur vertrauenswürdige Images verwenden. Mit einer realen Testpartition wurden die drei Testdateien anhand ihrer Prüfsummen verifiziert. Andere ADI-Varianten können abweichen.
 
-## Start
+## Installation unter Windows 10 und 11 (x64)
 
-Unter [Actions](https://github.com/BlueDragon4251/ADI-Explorer/actions/workflows/windows.yml) einen erfolgreichen Lauf öffnen, das Artefakt ADI-Explorer-Windows-x64 entpacken und ADI-Explorer.exe starten. Die EXE ist unsigniert. Alternativ eine ADI-Datei auf die EXE ziehen. Partition und Ordner per Doppelklick öffnen. Eine Datei per Doppelklick unter neuem Namen exportieren. Rücktaste wechselt nach oben.
+Im [Windows-Build](https://github.com/BlueDragon4251/ADI-Explorer/actions/workflows/windows.yml) das Artefakt **ADI-Explorer-Setup-x64** entpacken und die Setup-EXE ausführen. Für die Installation sind Administratorrechte erforderlich. Das unsignierte Setup enthält den offiziellen [WinFsp 2.1 Installer](https://github.com/winfsp/winfsp/releases/tag/v2.1) und prüft vor der Installation, ob die 64-Bit-Laufzeit bereits vorhanden ist. Bei der Deinstallation bleibt der gemeinsam genutzte Treiber erhalten. [WinFsp-Quellen und Lizenz](https://github.com/winfsp/winfsp/tree/v2.1).
+
+Die portable Version im separaten Artefakt enthält keinen Installer. Sie benötigt für den Laufwerksmodus eine separate WinFsp-Installation.
+
+## Öffnen
+
+- **Rechtsklick auf eine .adi → ADI Explorer** öffnet die Auswahl direkt im klassischen Menü. Unter Windows 11 erscheint es unter „Weitere Optionen anzeigen“. Für das neue Menü gibt es eine optionale, experimentelle MSIX-Erweiterung. Diese ist unsigniert und kann durch Windows oder Richtlinien abgelehnt werden. Nach Installation kann ein Ab- und Anmelden nötig sein.
+- **Doppelklick** zeigt nach optionaler Verknüpfung genau eine Auswahl. Falls bereits ein anderes Programm zugeordnet ist, die Standard-App für .adi in den Windows-Einstellungen ausdrücklich ändern. Ohne Zuordnung die EXE starten oder eine .adi darauf ziehen.
+- **Als Laufwerk einbinden** öffnet den Explorer ohne Dateibrowser. Bei mehreren Partitionen zuerst die NTFS-Partition auswählen. Zum Trennen das blaue Laufwerkssymbol im Infobereich der Taskleiste rechts anklicken. Ein Laufwerk pro Prozess.
+- **Im Dateibrowser öffnen** zeigt nur den internen Browser. Doppelklick zum Öffnen oder Exportieren, Rücktaste für den übergeordneten Ordner. Der Browser bindet kein Laufwerk ein.
+
+Die Startparameter sind `--mount`, `--gui` und `--ask`, jeweils gefolgt vom Pfad der Sicherung in Anführungszeichen. Ohne Argumente erscheint die Auswahl.
 
 Der Reader indiziert Blöcke und lädt benötigte Daten mit CRC-Prüfung in einen Cache. Er erstellt kein RAW-Abbild. Lücken werden als Nullen gelesen. Nur vollständige Einzeldateien verwenden. Fehlende Teile oder inkrementelle Backups können zu falschen Daten führen. Exporte vor Verwendung mit bekannten Prüfsummen vergleichen. Keine Wiederherstellung auf Datenträger, keine Verschlüsselung, keine Backup-Ketten, keine alternativen Datenströme oder Verfolgung von Reparse Points.
-
-## Virtuelles Laufwerk und Doppelklick
-
-1. [WinFsp](https://winfsp.dev/rel/) einmal installieren. Für das Laufwerk genügt die Laufzeitumgebung. Die App als normaler Benutzer starten.
-2. EXE dauerhaft am gewünschten Ort ablegen. Rechtsklick auf eine .adi-Datei → Öffnen mit → Andere App auswählen → ADI-Explorer.exe → Immer. Die bisherige Standard-App kann im selben Menü wieder ausgewählt werden.
-3. Doppelklick bindet eine einzelne NTFS-Partition automatisch ein und öffnet den Explorer. Bei mehreren Partitionen zuerst die gewünschte doppelklicken. Alternativ im Dateibrowser „Als Laufwerk öffnen“ anklicken.
-4. Zum Kopieren die App geöffnet lassen. Nach dem Kopieren „Trennen“ wählen oder die App schließen. Pro Prozess ist ein Laufwerk möglich.
 
 Die virtuelle Ansicht filtert NTFS-Metadaten, Papierkorb und System Volume Information. Im internen Browser lassen sich diese einblenden. Die Quelle bleibt unverändert. Ohne WinFsp funktioniert der interne Browser weiterhin. Keine Datei aus unbekannten Backups ausführen.
 

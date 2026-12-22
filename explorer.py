@@ -5,8 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from dissect.ntfs.ntfs import NTFS
-from volume import adi, open_volume
+from volume import adi
 
 
 def export(record, filename):
@@ -31,9 +30,7 @@ def listing(record):
     return record.listdir(ignore_dos=True)
 
 
-from filesystem import ImageTree, filesystem, visible
-from mount import Drive, driver
-import webbrowser
+from filesystem import filesystem, visible
 
 BLUE = '#245bd7'
 NAVY = '#142744'

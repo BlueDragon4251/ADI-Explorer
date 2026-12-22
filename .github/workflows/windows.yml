@@ -33,6 +33,7 @@ jobs:
           if ($p.ExitCode -ne 0) { throw $p.ExitCode }
           .\Build-Bridge.ps1
       - run: python test_drive.py
+      - run: python Test-Commands.py
       - run: python -m PyInstaller --clean --icon adi.ico --hidden-import pystray._win32 --add-binary "bridge.dll;." --onefile --windowed --name ADI-Explorer --collect-all dissect.ntfs explorer.py
       - shell: pwsh
         run: |
@@ -55,7 +56,7 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          & $iscc /CP65001 installer.iss
+          & $iscc installer.iss
           if ($LASTEXITCODE) { throw 'ISCC failed' }
           (Get-FileHash out/*.exe).Hash | Set-Content out/SHA256.txt
           .\Test-Setup.ps1 -Setup (Resolve-Path out/*.exe).Path
