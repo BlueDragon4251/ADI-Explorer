@@ -84,7 +84,6 @@ class Browser:
         root.protocol('WM_DELETE_WINDOW',self.close)
         self.pool=ThreadPoolExecutor(1)
         self.busy=False
-        self.drive=None
         self.stack=[]
         self.icons=[icon(False),icon(True)]
         top=tk.Frame(root,bg=NAVY,padx=24,pady=18)
@@ -92,14 +91,11 @@ class Browser:
         label(top,'ADI Explorer','white',('Segoe UI Semibold',17)).pack(side='left')
         label(top,'  /   Schreibgeschützt','#adcaef').pack(side='left')
         button(top,'Backup öffnen',self.choose,True).pack(side='right')
-        button(top,'Doppelklick einrichten',self.associate).pack(side='right',padx=10)
         body=tk.Frame(root,bg=BG,padx=24,pady=18)
         body.pack(fill='both',expand=True)
         nav=tk.Frame(body,bg=BG)
         nav.pack(fill='x',pady=(0,14))
         button(nav,'↑',self.up).pack(side='left')
-        self.mountbtn=button(nav,'Als Laufwerk öffnen',self.toggle,True)
-        self.mountbtn.pack(side='right')
         self.location=tk.StringVar(value='Meine Sicherungen')
         label(nav,textvariable=self.location,font=('Segoe UI Semibold',12),anchor='w').pack(side='left',fill='x',expand=True,padx=10)
         tools=tk.Frame(body,bg='white',padx=14,pady=10)
@@ -139,18 +135,6 @@ class Browser:
         label(self.empty,'Unverschlüsselte NTFS-Vollsicherung auswählen',GRAY).pack(pady=8)
         button(self.empty,'Datei auswählen …',self.choose,True).pack(pady=6)
         self.empty.place(relx=.5,rely=.55,anchor='center')
-        if len(sys.argv)>1:
-            self.load(sys.argv[-1],True)
-
-    def associate(self):
-        if not getattr(sys,'frozen',False):
-            return messagebox.showinfo('Doppelklick','Bitte die fertige EXE verwenden.')
-        import winreg
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER,r'Software\Classes\ADIExplorer.Image\shell\open\command') as k:
-            winreg.SetValueEx(k,'',0,winreg.REG_SZ,f'"{sys.executable}" "%1"')
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER,r'Software\Classes\.adi\OpenWithProgids') as k:
-            winreg.SetValueEx(k,'ADIExplorer.Image',0,winreg.REG_NONE,b'')
-        messagebox.showinfo('Standard-App wählen','Rechtsklick auf eine .adi → Öffnen mit → Andere App auswählen → ADI-Explorer.exe → Immer. Die EXE danach am selben Ort lassen.')
 
     def run(self, fn, done):
         if self.busy:
@@ -174,25 +158,20 @@ class Browser:
     def choose(self):
         if self.busy:
             return
-        if self.drive:
-            return messagebox.showinfo('Laufwerk aktiv','Bitte zuerst das Laufwerk trennen.')
         path=filedialog.askopenfilename(filetypes=[('AOMEI Backup','*.adi')])
         if path:
             self.load(path)
 
-    def load(self,path,auto=False):
+    def load(self,path):
         def loaded(targets):
             if not targets:
                 raise ValueError('Keine unterstützten Partitionen gefunden')
             self.path=path
-            self.auto=auto
             self.empty.place_forget()
             self.stack=[(Path(path).name,{f'{t.index+1}   {t.label or "Partition"}':t for t in targets})]
             self.query.set('')
             if len(targets)==1:
                 self.partition(targets[0])
-            elif auto:
-                self.note.set('Partition per Doppelklick zum Einbinden auswählen.')
         self.run(lambda:adi.discover_conversion_targets(path),loaded)
 
     def partition(self,target):
@@ -200,9 +179,6 @@ class Browser:
             self.target=target
             self.stack.append(result)
             self.query.set('')
-            if self.auto:
-                self.auto=False
-                self.toggle()
         def read():
             rec=filesystem(self.path,target)
             return rec.ntfs.volume_name or 'NTFS',listing(rec)
@@ -225,10 +201,10 @@ class Browser:
             kind='Partition' if parts else 'Ordner' if folder else (Path(name).suffix[1:].upper() or 'Datei')
             size=size_text(item.output_size) if parts else '' if folder else size_text(item.attribute.file_size)
             self.tree.insert('','end',iid=str(i),text='  '+name,image=self.icons[int(folder)],values=(kind,size))
-        self.note.set(f'{len(self.rows)} Einträge' + (f'    •    {self.drive.root} verbunden' if self.drive else ''))
+        self.note.set(f'{len(self.rows)} Einträge')
 
     def up(self,*_):
-        if not self.busy and len(self.stack)>(2 if self.drive else 1):
+        if not self.busy and len(self.stack)>1:
             self.stack.pop()
             self.query.set('')
 
@@ -257,64 +233,23 @@ class Browser:
                     self.run(lambda:export(result,dest),lambda p:self.note.set('Gespeichert in '+p))
         self.run(read,display)
 
-    def toggle(self):
-        if self.busy:
-            return
-        if self.drive:
-            def stopped(_):
-                self.drive=None
-                self.mountbtn.configure(text='Als Laufwerk öffnen')
-                self.show()
-            return self.run(self.drive.stop,stopped)
-        if not self.stack:
-            self.auto=True
-            path=filedialog.askopenfilename(filetypes=[('AOMEI Backup','*.adi')])
-            if path:
-                self.load(path,True)
-            return
-        if len(self.stack)==1:
-            self.auto=True
-            if self.tree.selection():
-                self.enter()
-            else:
-                self.note.set('Bitte eine NTFS-Partition doppelklicken.')
-            return
-        try:
-            if not driver().is_file():
-                raise FileNotFoundError()
-        except OSError:
-            if messagebox.askyesno('WinFsp fehlt','Für virtuelle Laufwerke wird WinFsp benötigt. Offizielle Downloadseite öffnen? Danach die App neu starten.'):
-                webbrowser.open('https://winfsp.dev/rel/')
-            return
-        def mount():
-            d=Drive(ImageTree(self.path,self.target))
-            d.start()
-            return d
-        def mounted(d):
-            self.drive=d
-            self.mountbtn.configure(text=f'{d.letter} trennen')
-            self.show()
-            os.startfile(d.root)
-        self.run(mount,mounted)
-
     def close(self):
-        if self.busy:
-            return
-        if self.drive:
-            self.run(self.drive.stop,lambda _:self.root.destroy())
-        else:
+        if not self.busy:
             self.root.destroy()
 
 
 if __name__=='__main__':
-    if '--drive-test' in sys.argv:
+    if sys.argv[1:]==['--drive-test']:
         from test_drive import check
         check()
+        from launch import tray
+        from types import SimpleNamespace
+        tray(SimpleNamespace(letter='Z:'),'test',True)
     else:
         import ctypes
         ctypes.windll.user32.SetProcessDPIAware()
         root=tk.Tk()
-        if '--smoke' in sys.argv:
+        if sys.argv[1:]==['--smoke']:
             sys.argv=sys.argv[:1]
             app=Browser(root)
             from types import SimpleNamespace
@@ -328,5 +263,5 @@ if __name__=='__main__':
             root.update()
             root.destroy()
         else:
-            Browser(root)
-            root.mainloop()
+            from launch import start
+            start(root,Browser,sys.argv[1:])

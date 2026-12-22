@@ -1,0 +1,31 @@
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+ xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+ xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+ xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+ xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+ IgnorableNamespaces="uap uap10 com desktop4 desktop5 rescap">
+ <Identity Name="BlueDragon4251.ADIExplorer" Version="1.0.0.0" ProcessorArchitecture="x64"
+ Publisher="CN=BlueDragon4251, OID.2.25.311729368913984317654407730594956997722=1"/>
+ <Properties><DisplayName>ADI Explorer</DisplayName><PublisherDisplayName>BlueDragon4251</PublisherDisplayName>
+ <Logo>logo.png</Logo><uap10:AllowExternalContent>true</uap10:AllowExternalContent></Properties>
+ <Resources><Resource Language="de-DE"/></Resources>
+ <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
+ <Applications>
+ <Application Id="ADIExplorer" Executable="ADI-Explorer.exe" uap10:RuntimeBehavior="win32App" uap10:TrustLevel="mediumIL">
+ <uap:VisualElements AppListEntry="none" DisplayName="ADI Explorer" Description="ADI Explorer" BackgroundColor="transparent" Square150x150Logo="logo.png" Square44x44Logo="logo.png"/>
+ <Extensions>
+ <com:Extension Category="windows.comServer"><com:ComServer><com:SurrogateServer DisplayName="ADI Explorer">
+ <com:Class Id="4F0C1585-25C2-419B-9B33-5F9434302C42" Path="commands.dll" ThreadingModel="STA"/>
+ <com:Class Id="1A3F503F-F131-42D7-9BDD-41AB9A274494" Path="commands.dll" ThreadingModel="STA"/>
+ </com:SurrogateServer></com:ComServer></com:Extension>
+ <desktop4:Extension Category="windows.fileExplorerContextMenus"><desktop4:FileExplorerContextMenus>
+ <desktop5:ItemType Type=".adi">
+ <desktop5:Verb Id="ADIMount" Clsid="4F0C1585-25C2-419B-9B33-5F9434302C42"/>
+ <desktop5:Verb Id="ADIBrowse" Clsid="1A3F503F-F131-42D7-9BDD-41AB9A274494"/>
+ </desktop5:ItemType>
+ </desktop4:FileExplorerContextMenus></desktop4:Extension>
+ </Extensions></Application></Applications>
+ <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
+</Package>

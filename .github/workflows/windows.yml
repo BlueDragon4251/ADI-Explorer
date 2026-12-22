@@ -33,7 +33,7 @@ jobs:
           if ($p.ExitCode -ne 0) { throw $p.ExitCode }
           .\Build-Bridge.ps1
       - run: python test_drive.py
-      - run: python -m PyInstaller --clean --add-binary "bridge.dll;." --onefile --windowed --name ADI-Explorer --collect-all dissect.ntfs explorer.py
+      - run: python -m PyInstaller --clean --icon adi.ico --hidden-import pystray._win32 --add-binary "bridge.dll;." --onefile --windowed --name ADI-Explorer --collect-all dissect.ntfs explorer.py
       - shell: pwsh
         run: |
           $p = Start-Process .\dist\ADI-Explorer.exe -ArgumentList '--smoke' -PassThru
