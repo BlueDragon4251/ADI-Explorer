@@ -5,7 +5,7 @@ $cmd = "call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" && cl /nologo /LD /O2 /MT /
 cmd.exe /c $cmd
 if ($LASTEXITCODE) { throw 'WinFsp bridge build failed' }
 
-$cmd = "call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" && cl /nologo /LD /utf-8 /std:c++17 /EHsc /O2 /MT commands.cpp /link /out:commands.dll shlwapi.lib ole32.lib runtimeobject.lib"
+$cmd = "call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" && cl /nologo /LD /utf-8 /std:c++17 /EHsc /O2 /MT commands.cpp /link /out:commands.dll /export:DllGetClassObject /export:DllCanUnloadNow shlwapi.lib ole32.lib runtimeobject.lib"
 cmd.exe /c $cmd
 if ($LASTEXITCODE) { throw 'Explorer commands build failed' }
 $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1

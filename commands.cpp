@@ -60,9 +60,9 @@ public: GuiCommand():Command(false){}
 HRESULT Command::GetCanonicalName(GUID* g) {*g=mount?__uuidof(MountCommand):__uuidof(GuiCommand);return S_OK;}
 CoCreatableClass(MountCommand);
 CoCreatableClass(GuiCommand);
-extern "C" __declspec(dllexport) HRESULT WINAPI DllGetClassObject(REFCLSID c,REFIID r,void** p){
+STDAPI DllGetClassObject(REFCLSID c,REFIID r,void** p){
     return Module<InProc>::GetModule().GetClassObject(c,r,p);
 }
-extern "C" __declspec(dllexport) HRESULT WINAPI DllCanUnloadNow(){
+STDAPI DllCanUnloadNow(){
     return Module<InProc>::GetModule().Terminate()?S_OK:S_FALSE;
 }

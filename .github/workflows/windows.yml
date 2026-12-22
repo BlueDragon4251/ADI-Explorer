@@ -50,3 +50,32 @@ jobs:
           name: ADI-Explorer-Windows-x64
           path: dist/
           if-no-files-found: error
+      - name: Compile German offline installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc /CP65001 installer.iss
+          if ($LASTEXITCODE) { throw 'ISCC failed' }
+          (Get-FileHash out/*.exe).Hash | Set-Content out/SHA256.txt
+          .\Test-Setup.ps1 -Setup (Resolve-Path out/*.exe).Path
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ADI-Explorer-Setup-x64
+          path: out/
+          if-no-files-found: error
+  clean-install:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: ADI-Explorer-Setup-x64
+          path: out
+      - run: .\Test-Setup.ps1 -Setup (Resolve-Path out/*.exe).Path
+      - if: failure()
+        run: Get-Content install.log -Tail 35
