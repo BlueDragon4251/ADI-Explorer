@@ -38,6 +38,8 @@ jobs:
         run: |
           $p = Start-Process .\dist\ADI-Explorer.exe -ArgumentList '--smoke' -PassThru
           if (!$p.WaitForExit(60000) -or $p.ExitCode -ne 0) { throw 'EXE smoke test failed' }
+          $p = Start-Process .\dist\ADI-Explorer.exe -ArgumentList '--drive-test' -PassThru
+          if (!$p.WaitForExit(60000) -or $p.ExitCode -ne 0) { throw 'Packaged drive test failed' }
           (Get-FileHash .\dist\ADI-Explorer.exe).Hash | Set-Content dist\SHA256.txt
           Copy-Item LICENSE,README.md dist
           Copy-Item adi2raw/LICENSE dist/adi2raw-LICENSE.txt

@@ -1,19 +1,30 @@
 # ADI Explorer · Windows x64
 
-Experimenteller, schreibgeschützter Dateibrowser für einzelne, unverschlüsselte AOMEI-NTFS-Vollbackups. Kein AOMEI-Produkt. Nur vertrauenswürdige Images verwenden. Die Kompatibilität mit aktuellen realen Backups ist noch nicht bestätigt.
+Experimenteller, schreibgeschützter Dateibrowser für einzelne, unverschlüsselte AOMEI-NTFS-Vollbackups. Kein AOMEI-Produkt. Nur vertrauenswürdige Images verwenden. Mit einer realen Testpartition wurden die drei Testdateien anhand ihrer Prüfsummen verifiziert. Andere ADI-Varianten können abweichen.
 
 ## Start
 
 Unter [Actions](https://github.com/BlueDragon4251/ADI-Explorer/actions/workflows/windows.yml) einen erfolgreichen Lauf öffnen, das Artefakt ADI-Explorer-Windows-x64 entpacken und ADI-Explorer.exe starten. Die EXE ist unsigniert. Alternativ eine ADI-Datei auf die EXE ziehen. Partition und Ordner per Doppelklick öffnen. Eine Datei per Doppelklick unter neuem Namen exportieren. Rücktaste wechselt nach oben.
 
-Der Reader indiziert Blöcke und lädt benötigte Daten mit CRC-Prüfung in einen Cache. Er erstellt kein RAW-Abbild. Lücken werden als Nullen gelesen. Nur vollständige Einzeldateien verwenden. Fehlende Teile oder inkrementelle Backups können zu falschen Daten führen. Exporte vor Verwendung mit bekannten Prüfsummen vergleichen. Keine Wiederherstellung auf Datenträger, kein Explorer-Laufwerk, keine Verschlüsselung, keine Backup-Ketten, keine alternativen Datenströme oder rekursive Ordnerkopie.
+Der Reader indiziert Blöcke und lädt benötigte Daten mit CRC-Prüfung in einen Cache. Er erstellt kein RAW-Abbild. Lücken werden als Nullen gelesen. Nur vollständige Einzeldateien verwenden. Fehlende Teile oder inkrementelle Backups können zu falschen Daten führen. Exporte vor Verwendung mit bekannten Prüfsummen vergleichen. Keine Wiederherstellung auf Datenträger, keine Verschlüsselung, keine Backup-Ketten, keine alternativen Datenströme oder Verfolgung von Reparse Points.
+
+## Virtuelles Laufwerk und Doppelklick
+
+1. [WinFsp](https://winfsp.dev/rel/) einmal installieren. Für das Laufwerk genügt die Laufzeitumgebung. Die App als normaler Benutzer starten.
+2. EXE dauerhaft am gewünschten Ort ablegen. Rechtsklick auf eine .adi-Datei → Öffnen mit → Andere App auswählen → ADI-Explorer.exe → Immer. Die bisherige Standard-App kann im selben Menü wieder ausgewählt werden.
+3. Doppelklick bindet eine einzelne NTFS-Partition automatisch ein und öffnet den Explorer. Bei mehreren Partitionen zuerst die gewünschte doppelklicken. Alternativ im Dateibrowser „Als Laufwerk öffnen“ anklicken.
+4. Zum Kopieren die App geöffnet lassen. Nach dem Kopieren „Trennen“ wählen oder die App schließen. Pro Prozess ist ein Laufwerk möglich.
+
+Die virtuelle Ansicht filtert NTFS-Metadaten, Papierkorb und System Volume Information. Im internen Browser lassen sich diese einblenden. Die Quelle bleibt unverändert. Ohne WinFsp funktioniert der interne Browser weiterhin. Keine Datei aus unbekannten Backups ausführen.
 
 ## Entwicklung
 
-Python 3.12 mit Tk und Git installieren. In einer virtuellen Umgebung ausführen.
+Python 3.12 mit Tk, WinFsp inklusive Entwicklerdateien und MSVC x64 installieren. In einer virtuellen Umgebung ausführen.
 
     python -m pip install -r requirements.txt
     python -m unittest -v
+    .\Build-Bridge.ps1
+    python test_drive.py
     python explorer.py
 
 Jeder Push baut eine EXE mit PyInstaller und prüft den Programmstart. Keine privaten Backups in Git oder Actions hochladen.
