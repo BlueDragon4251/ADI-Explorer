@@ -24,7 +24,16 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest -v
-      - run: python -m PyInstaller --clean --onefile --windowed --name ADI-Explorer --collect-all dissect.ntfs explorer.py
+      - name: Install WinFsp and compile read-only bridge
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/winfsp/winfsp/releases/download/v2.1/winfsp-2.1.25156.msi -OutFile driver.msi
+          if ((Get-FileHash driver.msi).Hash -ne '073A70E00F77423E34BED98B86E600DEF93393BA5822204FAC57A29324DB9F7A') { throw 'Invalid installer' }
+          $p = Start-Process msiexec.exe -ArgumentList '/i driver.msi /qn ADDLOCAL=ALL /norestart' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw $p.ExitCode }
+          .\Build-Bridge.ps1
+      - run: python test_drive.py
+      - run: python -m PyInstaller --clean --add-binary "bridge.dll;." --onefile --windowed --name ADI-Explorer --collect-all dissect.ntfs explorer.py
       - shell: pwsh
         run: |
           $p = Start-Process .\dist\ADI-Explorer.exe -ArgumentList '--smoke' -PassThru
