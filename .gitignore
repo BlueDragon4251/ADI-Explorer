@@ -1,0 +1,9 @@
+*.adi
+*.vhdx
+*.img
+*.raw
+__pycache__/
+dist/
+build/
+*.spec
+.venv/
